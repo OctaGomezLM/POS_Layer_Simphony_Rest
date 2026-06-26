@@ -1,0 +1,10 @@
+/build/
+/dist/
+/target/
+*.class
+
+/nbproject/private/
+
+.env
+.DS_Store
+Thumbs.db

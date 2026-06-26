@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS tactil restaurante y bar</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <main class="app">
+    <nav class="app-nav" aria-label="Navegacion interna">
+      <div class="brand">
+        <strong>Sistema Restaurante</strong>
+        <span>POS tactil conectado</span>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn active" type="button" data-view="restaurantMap">Mapa restaurante</button>
+        <button class="nav-btn" type="button" data-view="barMap">Mapa bar</button>
+        <button class="nav-btn" type="button" data-view="orderView">Carta / comanda</button>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        Online
+      </div>
+    </nav>
+
+    <section class="view active" id="restaurantMap" aria-label="Mapa del restaurante">
+      <div class="map-view">
+        <div class="panel">
+          <div class="section-head">
+            <h1>Mapa restaurante</h1>
+            <span class="section-label">Mesas 14 a 50</span>
+          </div>
+          <div class="floor-map restaurant-grid" id="restaurantFloorMap"></div>
+        </div>
+        <aside class="panel manual-box">
+          <h2>Crear comanda manual</h2>
+          <p class="section-label">Use esta opcion si quiere ingresar mesa y personas por teclado.</p>
+          <form class="manual-box" id="restaurantManualForm">
+            <div class="manual-grid">
+              <label>
+                Mesa
+                <input id="restaurantManualTable" type="number" min="14" max="50" inputmode="numeric" placeholder="14-50">
+              </label>
+              <label>
+                Personas
+                <input id="restaurantManualGuests" type="number" min="1" max="30" inputmode="numeric" placeholder="Cantidad">
+              </label>
+            </div>
+            <button class="submit-btn" type="submit">Crear comanda</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="barMap" aria-label="Mapa del bar">
+      <div class="map-view">
+        <div class="panel">
+          <div class="section-head">
+            <h1>Mapa bar</h1>
+            <span class="section-label">Mesas 1 a 13</span>
+          </div>
+          <div class="floor-map bar-grid" id="barFloorMap"></div>
+        </div>
+        <aside class="panel manual-box">
+          <h2>Crear comanda manual</h2>
+          <p class="section-label">Use esta opcion si quiere ingresar mesa y personas por teclado.</p>
+          <form class="manual-box" id="barManualForm">
+            <div class="manual-grid">
+              <label>
+                Mesa
+                <input id="barManualTable" type="number" min="1" max="13" inputmode="numeric" placeholder="1-13">
+              </label>
+              <label>
+                Personas
+                <input id="barManualGuests" type="number" min="1" max="30" inputmode="numeric" placeholder="Cantidad">
+              </label>
+            </div>
+            <button class="submit-btn" type="submit">Crear comanda</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="orderView" aria-label="Carta y comanda">
+      <div class="order-view">
+        <aside class="panel open-tables-panel">
+          <div class="section-head">
+            <h2>Mesas abiertas</h2>
+            <span class="section-label" id="openTableCount">0</span>
+          </div>
+          <div class="screen-tabs nav-actions" style="padding: 12px; border-bottom: 1px solid var(--line);">
+            <button class="ghost-btn" type="button" data-view="restaurantMap">Mapa restaurante</button>
+            <button class="ghost-btn" type="button" data-view="barMap">Mapa bar</button>
+          </div>
+          <div class="open-table-list" id="openTableList"></div>
+        </aside>
+
+        <section class="panel workspace" aria-label="Carta">
+          <div class="order-context">
+            <div>
+              <div class="context-title">
+                <h1 id="selectedTableTitle">Sin comanda</h1>
+                <span id="guestCount">Seleccione una mesa</span>
+              </div>
+              <p class="section-label" id="checkMeta">La carta cambia segun Restaurante o Bar.</p>
+            </div>
+            <button class="ghost-btn" id="clearCheckBtn" type="button">Limpiar comanda</button>
+          </div>
+
+          <div class="integration-strip" aria-label="Estado de integracion">
+            <div class="integration-item">
+              <strong id="menuStatusTitle">Carta restaurante</strong>
+              <span id="menuStatusText">Carnes, pescados, pastas, entradas, especiales y bebidas</span>
+            </div>
+            <div class="integration-item">
+              <strong>Checks</strong>
+              <span id="eventStatus">Sin eventos pendientes</span>
+            </div>
+            <div class="integration-item warning">
+              <strong>Cocina</strong>
+              <span id="kitchenStatus">Comanda sin enviar</span>
+            </div>
+          </div>
+
+          <div class="search-zone">
+            <div class="search-column">
+              <div class="search-box">
+                <input id="menuSearch" type="text" inputmode="none" autocomplete="off" placeholder="Buscar producto, codigo o categoria">
+                <button class="clear-search" id="clearSearch" type="button" aria-label="Limpiar busqueda">x</button>
+              </div>
+
+              <div class="suggestions" id="suggestions" aria-live="polite"></div>
+
+              <div class="keyboard" aria-label="Teclado virtual">
+                <div class="key-row numbers" id="numberKeys"></div>
+                <div class="key-row" id="rowOneKeys"></div>
+                <div class="key-row" id="rowTwoKeys"></div>
+                <div class="key-row" id="rowThreeKeys"></div>
+              </div>
+            </div>
+
+            <div class="product-column">
+              <div class="category-grid" id="categoryGrid"></div>
+              <div class="product-grid" id="productGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel order-panel" aria-label="Comanda actual">
+          <div class="check-header">
+            <h2>Comanda</h2>
+            <p class="meta" id="checkSummary">Sin mesa asignada</p>
+          </div>
+
+          <div class="check-list" id="checkList"></div>
+
+          <div class="checkout">
+            <div class="kitchen-card">
+              <h3>Cocina</h3>
+              <label>
+                Mensaje a cocina
+                <textarea id="kitchenMessage" placeholder="Ej: sacar entradas primero, alergia, sin sal"></textarea>
+              </label>
+              <div class="kitchen-actions">
+                <button class="ghost-btn" id="addKitchenMessage" type="button">Agregar mensaje</button>
+                <button class="submit-btn" id="sendKitchen" type="button">Enviar a cocina</button>
+              </div>
+              <div class="kitchen-log" id="kitchenLog"></div>
+            </div>
+
+            <div class="totals">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <strong id="subtotal">$0</strong>
+              </div>
+              <div class="total-row">
+                <span>IVA estimado</span>
+                <strong id="tax">$0</strong>
+              </div>
+              <div class="total-row grand">
+                <span>Total</span>
+                <strong id="grandTotal">$0</strong>
+              </div>
+            </div>
+
+            <div class="document-grid">
+              <button class="ghost-btn" id="preBillBtn" type="button">Prefactura</button>
+              <button class="ghost-btn" id="goRestaurantMap" type="button">Elegir mesa</button>
+            </div>
+
+            <div class="pay-grid" aria-label="Medios de pago">
+              <button class="pay-btn" type="button" data-pay="Efectivo">Efectivo</button>
+              <button class="pay-btn" type="button" data-pay="Tarjeta">Tarjeta</button>
+              <button class="pay-btn" type="button" data-pay="QR">QR</button>
+              <button class="pay-btn room" type="button" data-pay="Habitacion">Habitacion</button>
+            </div>
+
+            <button class="close-btn" id="closeCheck" type="button">Facturar en Simphony</button>
+
+            <div class="offline-toggle">
+              <span>Modo offline limitado</span>
+              <button class="switch" id="offlineSwitch" type="button" aria-label="Activar modo offline">
+                <span></span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="guestModal" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="guestModalTitle">Crear comanda</h2>
+        <p class="meta" id="guestModalMeta">Mesa seleccionada</p>
+      </div>
+      <form class="guest-form" id="guestForm">
+        <label>
+          Cuantas personas van a comer
+          <input id="guestInput" type="number" min="1" max="30" inputmode="numeric" autocomplete="off" required>
+        </label>
+        <div class="guest-actions">
+          <button class="ghost-btn" id="cancelGuestModal" type="button">Cancelar</button>
+          <button class="submit-btn" type="submit">Crear comanda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <section class="print-ticket" id="printTicket"></section>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="src/app.js"></script>
+</body>
+</html>
